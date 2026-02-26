@@ -1,0 +1,209 @@
+{
+  "profile": {
+    "name": "Wagner Inácio",
+    "title": "Analista de Dados Sênior",
+    "summary": "Analista de Dados com 6+ anos de experiência em transformação de dados complexos em insights estratégicos. Especialista em SQL avançado, Python para automação e Power BI. Apaixonada por otimização de processos e storytelling com dados.",
+    "email": "wagner.inacio.silva@outlook.com",
+    "linkedin": "https://br.linkedin.com/in/wagner-silva-83905525a",
+    "github": "github.com/wagner-silva"
+  },
+  "about": {
+    "title": "Sobre Mim",
+    "content": "Com mais de 6 anos de experiência em análise de dados, tenho desenvolvido expertise em transformar volumes massivos de dados em decisões estratégicas de negócio. Minha jornada começou como Analista Júnior em uma fintech, onde aprendi os fundamentos de SQL e análise exploratória. Evoluí para Analista Pleno, liderando projetos de modelagem dimensional e construção de data warehouses, e atualmente atuo como Sênior, arquitetando soluções end-to-end de dados.\n\nMinhas competências técnicas incluem domínio avançado de SQL (window functions, CTEs, query optimization), Python para limpeza e transformação de dados, Power BI para visualização executiva, e experiência com pipelines ETL em ambientes cloud. Sou especialista em modelagem de dados dimensional (Star Schema, Snowflake), otimização de queries pesadas e criação de KPIs alinhados com objetivos de negócio.\n\nAlém das habilidades técnicas, trago uma forte compreensão de governança de dados, performance tuning e data storytelling. Tenho liderado iniciativas de automação de relatórios que resultaram em economia de 40+ horas/mês de trabalho manual, e implementado dashboards executivos que impactaram decisões estratégicas de C-level.",
+    "highlights": [
+      "6+ anos de experiência em análise de dados",
+      "Construção de dashboards executivos com Power BI",
+      "Otimização de consultas SQL em bases com 500M+ registros",
+      "Automação de processos com Python (pandas, numpy, sqlalchemy)",
+      "Criação de pipelines ETL e data warehouses",
+      "Experiência com KPIs e métricas de negócio",
+      "Modelagem dimensional e governança de dados",
+      "Data storytelling e comunicação técnica"
+    ]
+  },
+  "projects": [
+    {
+      "id": 1,
+      "name": "Dashboard de Análise de Vendas com Power BI",
+      "description": "Desenvolvimento de dashboard executivo multi-dimensional para análise de vendas em tempo real",
+      "problem": "A empresa tinha dados de vendas espalhados em múltiplas planilhas Excel, sem visibilidade consolidada. Executivos gastavam 8+ horas/semana consolidando dados manualmente. Não havia KPIs claros e a análise de tendências era feita retroativamente.",
+      "technologies": ["SQL Server", "Power BI", "DAX", "Excel"],
+      "steps": [
+        "Análise de requisitos com stakeholders (vendas, financeiro, operações)",
+        "Modelagem dimensional com tabelas fato (vendas) e dimensões (clientes, produtos, tempo, região)",
+        "Criação de stored procedures para ETL automatizado",
+        "Desenvolvimento de medidas DAX complexas (YoY growth, running totals, forecasts)",
+        "Design de dashboard com 5 páginas temáticas",
+        "Implementação de segurança em nível de linha (RLS) por região"
+      ],
+      "sqlExample": "-- Stored Procedure para atualizar tabela fato de vendas\nCREATE PROCEDURE sp_LoadSalesData\nAS\nBEGIN\n  INSERT INTO FactSales (DateKey, CustomerKey, ProductKey, RegionKey, Quantity, Revenue, Cost)\n  SELECT \n    d.DateKey,\n    c.CustomerKey,\n    p.ProductKey,\n    r.RegionKey,\n    s.Quantity,\n    s.UnitPrice * s.Quantity AS Revenue,\n    p.UnitCost * s.Quantity AS Cost\n  FROM staging.Sales s\n  INNER JOIN DimDate d ON CAST(s.SaleDate AS DATE) = d.FullDate\n  INNER JOIN DimCustomer c ON s.CustomerID = c.CustomerID\n  INNER JOIN DimProduct p ON s.ProductID = p.ProductID\n  INNER JOIN DimRegion r ON s.RegionID = r.RegionID\n  WHERE s.ProcessedFlag = 0\n  \n  UPDATE staging.Sales SET ProcessedFlag = 1 WHERE ProcessedFlag = 0\nEND",
+      "pythonExample": "import pandas as pd\nimport numpy as np\nfrom sqlalchemy import create_engine\n\n# Conexão com SQL Server\nengine = create_engine('mssql+pyodbc://user:pass@server/database?driver=ODBC+Driver+17')\n\n# Leitura de dados de vendas\nquery = '''\n  SELECT DateKey, CustomerKey, ProductKey, RegionKey, Quantity, Revenue\n  FROM FactSales\n  WHERE DateKey >= YEAR(GETDATE()) * 10000 + 101\n'''\ndf_sales = pd.read_sql(query, engine)\n\n# Cálculo de métricas\ndf_sales['GrossProfit'] = df_sales['Revenue'] - df_sales['Cost']\ndf_sales['ProfitMargin'] = (df_sales['GrossProfit'] / df_sales['Revenue'] * 100).round(2)\n\n# Agregação por região e período\ndf_summary = df_sales.groupby(['DateKey', 'RegionKey']).agg({\n  'Revenue': 'sum',\n  'Quantity': 'sum',\n  'GrossProfit': 'sum'\n}).reset_index()\n\n# Cálculo de YoY growth\ndf_summary['RevenueYoY'] = df_summary.groupby('RegionKey')['Revenue'].pct_change(4) * 100\n\n# Salvar em staging para Power BI\ndf_summary.to_sql('SalesMetrics', engine, if_exists='replace', index=False)",
+      "results": "Dashboard em produção utilizado por 50+ usuários diariamente. Redução de 95% no tempo de consolidação de dados (de 8h para 20min). Identificação de padrões de sazonalidade que resultaram em ajustes de estoque e economia de R$ 150k em custos de armazenagem.",
+      "impact": [
+        "Redução de 95% no tempo de consolidação de dados",
+        "Aumento de 40% na velocidade de tomada de decisão",
+        "Economia de R$ 150k em custos de estoque",
+        "Melhoria de 25% na acurácia de forecasts"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Pipeline ETL de Limpeza e Transformação de Dados",
+      "description": "Construção de pipeline automatizado para limpeza, validação e transformação de dados de múltiplas fontes",
+      "problem": "Dados de clientes chegavam de 3 sistemas diferentes com inconsistências: duplicatas, valores nulos, formatos diferentes. Processamento manual levava 6 horas/dia. Taxa de erro em análises era de 8% devido a dados sujos.",
+      "technologies": ["Python", "Pandas", "SQLAlchemy", "Apache Airflow", "PostgreSQL"],
+      "steps": [
+        "Análise de qualidade de dados (profiling) das 3 fontes",
+        "Definição de regras de validação e limpeza",
+        "Desenvolvimento de scripts Python para ETL",
+        "Implementação de pipeline com Apache Airflow",
+        "Criação de data quality checks e alertas",
+        "Documentação de lineagem de dados"
+      ],
+      "sqlExample": "-- View para identificar duplicatas de clientes\nCREATE VIEW vw_DuplicateCustomers AS\nSELECT \n  c1.customer_id,\n  c1.email,\n  COUNT(*) as duplicate_count,\n  ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(c1.email)) ORDER BY c1.created_at) as rn\nFROM raw_customers c1\nWHERE c1.email IS NOT NULL\nGROUP BY c1.customer_id, c1.email\nHAVING COUNT(*) > 1\nORDER BY duplicate_count DESC\n\n-- Merge de duplicatas\nWITH duplicates AS (\n  SELECT customer_id, email,\n    ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY created_at DESC) as rn\n  FROM raw_customers\n)\nUPDATE raw_customers\nSET is_duplicate = 1\nWHERE customer_id IN (SELECT customer_id FROM duplicates WHERE rn > 1)",
+      "pythonExample": "import pandas as pd\nimport numpy as np\nfrom datetime import datetime, timedelta\nimport logging\n\nclass DataCleaningPipeline:\n  def __init__(self, source_connections):\n    self.sources = source_connections\n    self.logger = logging.getLogger(__name__)\n  \n  def extract_data(self):\n    \"\"\"Extrai dados de múltiplas fontes\"\"\"\n    dfs = []\n    for source_name, conn in self.sources.items():\n      try:\n        df = pd.read_sql('SELECT * FROM customers', conn)\n        df['source'] = source_name\n        dfs.append(df)\n        self.logger.info(f'Extracted {len(df)} records from {source_name}')\n      except Exception as e:\n        self.logger.error(f'Error extracting from {source_name}: {e}')\n    \n    return pd.concat(dfs, ignore_index=True)\n  \n  def clean_data(self, df):\n    \"\"\"Limpeza e validação de dados\"\"\"\n    # Remove duplicatas\n    df = df.drop_duplicates(subset=['email'], keep='first')\n    \n    # Padroniza email\n    df['email'] = df['email'].str.lower().str.strip()\n    \n    # Remove valores nulos críticos\n    df = df.dropna(subset=['customer_id', 'email'])\n    \n    # Valida formato de email\n    df['email_valid'] = df['email'].str.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')\n    df = df[df['email_valid'] == True]\n    \n    # Padroniza datas\n    df['created_at'] = pd.to_datetime(df['created_at'], errors='coerce')\n    \n    # Remove registros com datas inválidas\n    df = df[df['created_at'].notna()]\n    \n    self.logger.info(f'Cleaned data: {len(df)} valid records')\n    return df\n  \n  def transform_data(self, df):\n    \"\"\"Transformação e enriquecimento de dados\"\"\"\n    # Calcula dias desde criação\n    df['days_since_creation'] = (datetime.now() - df['created_at']).dt.days\n    \n    # Segmentação por recência\n    df['recency_segment'] = pd.cut(df['days_since_creation'], \n      bins=[0, 30, 90, 365, float('inf')],\n      labels=['Very Recent', 'Recent', 'Active', 'Inactive'])\n    \n    # Remove colunas temporárias\n    df = df.drop(['email_valid', 'source'], axis=1)\n    \n    return df\n  \n  def run(self, target_connection):\n    \"\"\"Executa pipeline completo\"\"\"\n    df = self.extract_data()\n    df = self.clean_data(df)\n    df = self.transform_data(df)\n    \n    # Salva em banco de dados limpo\n    df.to_sql('customers_clean', target_connection, if_exists='replace', index=False)\n    self.logger.info(f'Pipeline completed: {len(df)} records loaded')\n    \n    return df",
+      "results": "Pipeline em produção processando 2M+ registros diariamente. Redução de 95% no tempo de processamento (de 6h para 18min). Taxa de erro em análises reduzida para 0.2%. Implementação de data quality score que identifica problemas em tempo real.",
+      "impact": [
+        "Redução de 95% no tempo de processamento",
+        "Taxa de erro reduzida para 0.2%",
+        "Processamento de 2M+ registros/dia",
+        "Economia de 30h/semana de trabalho manual"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Construção de Data Warehouse Dimensional",
+      "description": "Arquitetura e implementação de data warehouse com modelagem dimensional (Star Schema) para suportar análises multi-dimensionais",
+      "problem": "Relatórios operacionais eram construídos diretamente em bancos transacionais, causando impacto em performance. Não havia histórico de dados para análises temporais. Queries levavam 30+ minutos para executar.",
+      "technologies": ["SQL Server", "T-SQL", "Star Schema", "Slowly Changing Dimensions", "Incremental Load"],
+      "steps": [
+        "Análise de requisitos de negócio e identificação de dimensões",
+        "Design de tabelas fato (vendas, estoque, financeiro) e dimensões",
+        "Implementação de Slowly Changing Dimensions (SCD Type 2)",
+        "Criação de stored procedures para incremental load",
+        "Otimização de índices e particionamento",
+        "Testes de performance e escalabilidade"
+      ],
+      "sqlExample": "-- Tabela Fato de Vendas (Star Schema)\nCREATE TABLE FactSales (\n  SalesKey INT PRIMARY KEY IDENTITY(1,1),\n  DateKey INT NOT NULL,\n  CustomerKey INT NOT NULL,\n  ProductKey INT NOT NULL,\n  RegionKey INT NOT NULL,\n  Quantity INT,\n  UnitPrice DECIMAL(10,2),\n  Revenue DECIMAL(15,2),\n  Cost DECIMAL(15,2),\n  FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey),\n  FOREIGN KEY (CustomerKey) REFERENCES DimCustomer(CustomerKey),\n  FOREIGN KEY (ProductKey) REFERENCES DimProduct(ProductKey),\n  FOREIGN KEY (RegionKey) REFERENCES DimRegion(RegionKey)\n)\nCREATE INDEX idx_FactSales_DateKey ON FactSales(DateKey)\nCREATE INDEX idx_FactSales_CustomerKey ON FactSales(CustomerKey)\nCREATE INDEX idx_FactSales_ProductKey ON FactSales(ProductKey)\n\n-- Tabela Dimensão com SCD Type 2 (histórico de mudanças)\nCREATE TABLE DimCustomer (\n  CustomerKey INT PRIMARY KEY IDENTITY(1,1),\n  CustomerID INT NOT NULL,\n  CustomerName NVARCHAR(100),\n  Email NVARCHAR(100),\n  Segment NVARCHAR(50),\n  EffectiveDate DATE NOT NULL,\n  EndDate DATE,\n  IsCurrent BIT DEFAULT 1,\n  LoadDate DATETIME DEFAULT GETDATE()\n)\n\n-- Procedure para SCD Type 2\nCREATE PROCEDURE sp_UpdateDimCustomer\nAS\nBEGIN\n  -- Marca registros antigos como histórico\n  UPDATE dc SET EndDate = DATEADD(DAY, -1, CAST(GETDATE() AS DATE)), IsCurrent = 0\n  FROM DimCustomer dc\n  INNER JOIN staging.CustomerChanges sc ON dc.CustomerID = sc.CustomerID\n  WHERE dc.IsCurrent = 1 AND dc.Segment <> sc.Segment\n  \n  -- Insere novos registros\n  INSERT INTO DimCustomer (CustomerID, CustomerName, Email, Segment, EffectiveDate, IsCurrent)\n  SELECT CustomerID, CustomerName, Email, Segment, CAST(GETDATE() AS DATE), 1\n  FROM staging.CustomerChanges\nEND",
+      "pythonExample": "import pandas as pd\nfrom sqlalchemy import create_engine, text\nfrom datetime import datetime, timedelta\n\nclass DataWarehouseBuilder:\n  def __init__(self, connection_string):\n    self.engine = create_engine(connection_string)\n  \n  def build_date_dimension(self):\n    \"\"\"Constrói dimensão de data\"\"\"\n    dates = pd.date_range(start='2020-01-01', end='2025-12-31', freq='D')\n    \n    df_date = pd.DataFrame({\n      'DateKey': [d.strftime('%Y%m%d') for d in dates],\n      'FullDate': dates,\n      'Year': dates.year,\n      'Quarter': dates.quarter,\n      'Month': dates.month,\n      'MonthName': dates.strftime('%B'),\n      'DayOfWeek': dates.dayofweek,\n      'DayName': dates.strftime('%A'),\n      'WeekOfYear': dates.isocalendar().week,\n      'IsWeekend': dates.dayofweek.isin([5, 6]).astype(int)\n    })\n    \n    df_date['DateKey'] = df_date['DateKey'].astype(int)\n    df_date.to_sql('DimDate', self.engine, if_exists='replace', index=False)\n    print(f'Created DimDate with {len(df_date)} records')\n  \n  def build_product_dimension(self):\n    \"\"\"Constrói dimensão de produtos com SCD Type 2\"\"\"\n    query = 'SELECT * FROM staging.Products'\n    df_products = pd.read_sql(query, self.engine)\n    \n    # Adiciona metadados de SCD\n    df_products['EffectiveDate'] = datetime.now().date()\n    df_products['EndDate'] = None\n    df_products['IsCurrent'] = 1\n    df_products['LoadDate'] = datetime.now()\n    \n    df_products.to_sql('DimProduct', self.engine, if_exists='append', index=False)\n  \n  def load_fact_sales(self, batch_size=100000):\n    \"\"\"Carrega dados de vendas em lotes\"\"\"\n    query = '''\n      SELECT \n        CAST(s.SaleDate AS INT) as DateKey,\n        dc.CustomerKey,\n        dp.ProductKey,\n        dr.RegionKey,\n        s.Quantity,\n        s.UnitPrice,\n        s.Quantity * s.UnitPrice as Revenue,\n        dp.UnitCost * s.Quantity as Cost\n      FROM staging.Sales s\n      INNER JOIN DimDate dd ON CAST(s.SaleDate AS DATE) = dd.FullDate\n      INNER JOIN DimCustomer dc ON s.CustomerID = dc.CustomerID AND dc.IsCurrent = 1\n      INNER JOIN DimProduct dp ON s.ProductID = dp.ProductID AND dp.IsCurrent = 1\n      INNER JOIN DimRegion dr ON s.RegionID = dr.RegionID\n    '''\n    \n    chunks = pd.read_sql(query, self.engine, chunksize=batch_size)\n    for i, chunk in enumerate(chunks):\n      chunk.to_sql('FactSales', self.engine, if_exists='append', index=False)\n      print(f'Loaded batch {i+1}: {len(chunk)} records')",
+      "results": "Data warehouse em produção com 500M+ registros. Queries que levavam 30+ minutos agora executam em <5 segundos. Suporte a análises multi-dimensionais com histórico completo de 5 anos. Redução de 80% na carga de processamento do banco transacional.",
+      "impact": [
+        "Redução de 94% no tempo de query (30min → 5seg)",
+        "Suporte a 500M+ registros históricos",
+        "Redução de 80% na carga do banco transacional",
+        "Habilitação de análises temporais avançadas"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Análise de Churn de Clientes com Modelagem Preditiva",
+      "description": "Desenvolvimento de análise de churn com identificação de padrões e modelo preditivo para retenção proativa",
+      "problem": "Empresa perdia 15% de clientes mensalmente sem entender os motivos. Não havia visibilidade sobre quais clientes estavam em risco. Ações de retenção eram reativas e ineficazes.",
+      "technologies": ["Python", "Pandas", "Scikit-learn", "SQL", "Power BI"],
+      "steps": [
+        "Definição de churn (inatividade > 90 dias)",
+        "Análise exploratória de dados (EDA) de clientes que saíram",
+        "Feature engineering com métricas comportamentais",
+        "Desenvolvimento de modelo de classificação (Logistic Regression)",
+        "Validação e calibração do modelo",
+        "Implementação de scoring mensal de risco"
+      ],
+      "sqlExample": "-- Identificação de clientes em churn\nWITH CustomerActivity AS (\n  SELECT \n    c.customer_id,\n    c.customer_name,\n    MAX(s.sale_date) as last_purchase_date,\n    DATEDIFF(DAY, MAX(s.sale_date), GETDATE()) as days_since_purchase,\n    COUNT(DISTINCT s.sale_date) as purchase_frequency_90d,\n    SUM(s.amount) as revenue_90d,\n    AVG(s.amount) as avg_order_value\n  FROM customers c\n  LEFT JOIN sales s ON c.customer_id = s.customer_id \n    AND s.sale_date >= DATEADD(DAY, -90, GETDATE())\n  GROUP BY c.customer_id, c.customer_name\n)\nSELECT \n  customer_id,\n  customer_name,\n  last_purchase_date,\n  days_since_purchase,\n  purchase_frequency_90d,\n  revenue_90d,\n  CASE \n    WHEN days_since_purchase > 90 THEN 'Churned'\n    WHEN days_since_purchase > 60 AND purchase_frequency_90d < 2 THEN 'At Risk'\n    WHEN days_since_purchase > 30 AND revenue_90d < 500 THEN 'Low Activity'\n    ELSE 'Active'\n  END as churn_status\nFROM CustomerActivity\nORDER BY days_since_purchase DESC",
+      "pythonExample": "import pandas as pd\nimport numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import roc_auc_score, confusion_matrix, classification_report\nfrom sqlalchemy import create_engine\n\nclass ChurnAnalysis:\n  def __init__(self, connection_string):\n    self.engine = create_engine(connection_string)\n  \n  def extract_features(self):\n    \"\"\"Extrai features para modelo de churn\"\"\"\n    query = '''\n      SELECT \n        c.customer_id,\n        DATEDIFF(DAY, c.created_at, GETDATE()) as customer_age_days,\n        COUNT(DISTINCT s.sale_id) as total_purchases,\n        SUM(s.amount) as lifetime_value,\n        AVG(s.amount) as avg_order_value,\n        DATEDIFF(DAY, MAX(s.sale_date), GETDATE()) as days_since_last_purchase,\n        COUNT(DISTINCT MONTH(s.sale_date)) as months_active,\n        CASE WHEN MAX(s.sale_date) < DATEADD(DAY, -90, GETDATE()) THEN 1 ELSE 0 END as is_churned\n      FROM customers c\n      LEFT JOIN sales s ON c.customer_id = s.customer_id\n      GROUP BY c.customer_id, c.created_at\n    '''\n    \n    df = pd.read_sql(query, self.engine)\n    return df\n  \n  def prepare_data(self, df):\n    \"\"\"Prepara dados para modelagem\"\"\"\n    # Remove clientes muito novos (< 30 dias)\n    df = df[df['customer_age_days'] >= 30]\n    \n    # Remove valores nulos\n    df = df.fillna(0)\n    \n    # Feature engineering\n    df['purchase_frequency'] = df['total_purchases'] / (df['customer_age_days'] / 30)\n    df['ltv_per_month'] = df['lifetime_value'] / (df['customer_age_days'] / 30)\n    df['recency_score'] = 1 / (1 + df['days_since_last_purchase'] / 30)\n    \n    return df\n  \n  def train_model(self, df):\n    \"\"\"Treina modelo de churn\"\"\"\n    # Separa features e target\n    features = ['customer_age_days', 'total_purchases', 'lifetime_value', \n                'avg_order_value', 'days_since_last_purchase', 'months_active',\n                'purchase_frequency', 'ltv_per_month', 'recency_score']\n    \n    X = df[features]\n    y = df['is_churned']\n    \n    # Split treino/teste\n    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n    \n    # Normaliza features\n    scaler = StandardScaler()\n    X_train_scaled = scaler.fit_transform(X_train)\n    X_test_scaled = scaler.transform(X_test)\n    \n    # Treina modelo\n    model = LogisticRegression(random_state=42, max_iter=1000)\n    model.fit(X_train_scaled, y_train)\n    \n    # Avalia modelo\n    y_pred = model.predict(X_test_scaled)\n    y_pred_proba = model.predict_proba(X_test_scaled)[:, 1]\n    \n    print(f'ROC-AUC Score: {roc_auc_score(y_test, y_pred_proba):.4f}')\n    print('\\nClassification Report:')\n    print(classification_report(y_test, y_pred))\n    \n    return model, scaler\n  \n  def score_customers(self, model, scaler):\n    \"\"\"Gera score de churn para todos os clientes\"\"\"\n    df = self.extract_features()\n    df = self.prepare_data(df)\n    \n    features = ['customer_age_days', 'total_purchases', 'lifetime_value', \n                'avg_order_value', 'days_since_last_purchase', 'months_active',\n                'purchase_frequency', 'ltv_per_month', 'recency_score']\n    \n    X = df[features]\n    X_scaled = scaler.transform(X)\n    \n    df['churn_probability'] = model.predict_proba(X_scaled)[:, 1]\n    df['churn_risk'] = pd.cut(df['churn_probability'], \n      bins=[0, 0.3, 0.6, 1.0],\n      labels=['Low', 'Medium', 'High'])\n    \n    # Salva scores\n    df[['customer_id', 'churn_probability', 'churn_risk']].to_sql(\n      'customer_churn_scores', self.engine, if_exists='replace', index=False)\n    \n    return df",
+      "results": "Modelo com ROC-AUC de 0.87. Identificação de 200+ clientes em risco alto. Implementação de programa de retenção focado reduziu churn em 35%. Economia de R$ 500k em receita evitada. Insights sobre principais drivers de churn (inatividade > 60 dias, baixa frequência de compra).",
+      "impact": [
+        "Modelo com ROC-AUC de 0.87",
+        "Redução de 35% na taxa de churn",
+        "Economia de R$ 500k em receita evitada",
+        "Identificação de 200+ clientes em risco"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Automação de Relatórios com Python e Agendamento",
+      "description": "Desenvolvimento de sistema automatizado de geração e distribuição de relatórios executivos diários",
+      "problem": "Relatórios eram gerados manualmente todos os dias, levando 3 horas. Erros humanos causavam inconsistências. Distribuição era feita por email manual. Não havia rastreamento de leitura.",
+      "technologies": ["Python", "Pandas", "Openpyxl", "SMTP", "Scheduler", "SQL"],
+      "steps": [
+        "Análise de requisitos dos relatórios existentes",
+        "Desenvolvimento de scripts Python para extração e transformação",
+        "Criação de templates Excel com formatação profissional",
+        "Implementação de agendador (cron/APScheduler)",
+        "Configuração de envio automático por email",
+        "Criação de log de execução e alertas de erro"
+      ],
+      "sqlExample": "-- View para relatório executivo diário\nCREATE VIEW vw_DailyExecutiveReport AS\nSELECT \n  CAST(GETDATE() AS DATE) as report_date,\n  COUNT(DISTINCT s.customer_id) as unique_customers,\n  COUNT(DISTINCT s.sale_id) as total_transactions,\n  SUM(s.amount) as total_revenue,\n  AVG(s.amount) as avg_transaction_value,\n  SUM(s.amount) - SUM(p.cost * s.quantity) as gross_profit,\n  CAST((SUM(s.amount) - SUM(p.cost * s.quantity)) / SUM(s.amount) * 100 AS DECIMAL(5,2)) as profit_margin,\n  COUNT(CASE WHEN s.sale_date >= DATEADD(DAY, -7, GETDATE()) THEN 1 END) as transactions_7d,\n  COUNT(CASE WHEN s.sale_date >= DATEADD(DAY, -30, GETDATE()) THEN 1 END) as transactions_30d\nFROM sales s\nLEFT JOIN products p ON s.product_id = p.product_id\nWHERE CAST(s.sale_date AS DATE) = CAST(GETDATE() AS DATE)\nGROUP BY CAST(GETDATE() AS DATE)",
+      "pythonExample": "import pandas as pd\nimport numpy as np\nfrom openpyxl import Workbook\nfrom openpyxl.styles import Font, PatternFill, Alignment, Border, Side\nfrom openpyxl.utils.dataframe import dataframe_to_rows\nimport smtplib\nfrom email.mime.multipart import MIMEMultipart\nfrom email.mime.base import MIMEBase\nfrom email.mime.text import MIMEText\nfrom email.encoders import encode_base64\nfrom datetime import datetime\nfrom sqlalchemy import create_engine\nimport schedule\nimport time\n\nclass ReportAutomation:\n  def __init__(self, connection_string, smtp_config):\n    self.engine = create_engine(connection_string)\n    self.smtp_config = smtp_config\n  \n  def extract_data(self):\n    \"\"\"Extrai dados para relatório\"\"\"\n    # Relatório executivo\n    query_exec = '''\n      SELECT \n        COUNT(DISTINCT customer_id) as unique_customers,\n        COUNT(*) as total_transactions,\n        SUM(amount) as total_revenue,\n        AVG(amount) as avg_transaction,\n        SUM(amount) * 0.35 as gross_profit\n      FROM sales\n      WHERE CAST(sale_date AS DATE) = CAST(GETDATE() AS DATE)\n    '''\n    \n    # Vendas por categoria\n    query_category = '''\n      SELECT \n        p.category,\n        COUNT(*) as transactions,\n        SUM(s.amount) as revenue,\n        SUM(s.amount) / SUM(SUM(s.amount)) OVER () * 100 as pct_total\n      FROM sales s\n      INNER JOIN products p ON s.product_id = p.product_id\n      WHERE CAST(s.sale_date AS DATE) = CAST(GETDATE() AS DATE)\n      GROUP BY p.category\n      ORDER BY revenue DESC\n    '''\n    \n    df_exec = pd.read_sql(query_exec, self.engine)\n    df_category = pd.read_sql(query_category, self.engine)\n    \n    return df_exec, df_category\n  \n  def create_excel_report(self, df_exec, df_category):\n    \"\"\"Cria arquivo Excel formatado\"\"\"\n    wb = Workbook()\n    ws = wb.active\n    ws.title = 'Executive Summary'\n    \n    # Estilos\n    header_fill = PatternFill(start_color='1E40AF', end_color='1E40AF', fill_type='solid')\n    header_font = Font(bold=True, color='FFFFFF', size=12)\n    title_font = Font(bold=True, size=14)\n    border = Border(\n      left=Side(style='thin'),\n      right=Side(style='thin'),\n      top=Side(style='thin'),\n      bottom=Side(style='thin')\n    )\n    \n    # Título\n    ws['A1'] = f'Daily Executive Report - {datetime.now().strftime(\"%Y-%m-%d\")}'\n    ws['A1'].font = title_font\n    ws.merge_cells('A1:D1')\n    \n    # KPIs principais\n    ws['A3'] = 'Unique Customers'\n    ws['B3'] = int(df_exec['unique_customers'].values[0])\n    ws['A4'] = 'Total Transactions'\n    ws['B4'] = int(df_exec['total_transactions'].values[0])\n    ws['A5'] = 'Total Revenue'\n    ws['B5'] = f\"R$ {df_exec['total_revenue'].values[0]:,.2f}\"\n    ws['A6'] = 'Avg Transaction'\n    ws['B6'] = f\"R$ {df_exec['avg_transaction'].values[0]:,.2f}\"\n    \n    # Tabela de categorias\n    ws['A9'] = 'Sales by Category'\n    ws['A9'].font = header_font\n    ws['A9'].fill = header_fill\n    \n    for r_idx, row in enumerate(dataframe_to_rows(df_category, index=False, header=True), 10):\n      for c_idx, value in enumerate(row, 1):\n        cell = ws.cell(row=r_idx, column=c_idx, value=value)\n        if r_idx == 10:\n          cell.font = header_font\n          cell.fill = header_fill\n        cell.border = border\n    \n    # Ajusta largura das colunas\n    ws.column_dimensions['A'].width = 20\n    ws.column_dimensions['B'].width = 15\n    ws.column_dimensions['C'].width = 15\n    ws.column_dimensions['D'].width = 15\n    \n    filename = f'daily_report_{datetime.now().strftime(\"%Y%m%d\")}.xlsx'\n    wb.save(filename)\n    return filename\n  \n  def send_email(self, filename, recipients):\n    \"\"\"Envia relatório por email\"\"\"\n    msg = MIMEMultipart()\n    msg['From'] = self.smtp_config['sender']\n    msg['To'] = ', '.join(recipients)\n    msg['Subject'] = f'Daily Executive Report - {datetime.now().strftime(\"%Y-%m-%d\")}'\n    \n    body = f'''Good morning,\n    \nPlease find attached today's executive report.\n\nKey Metrics:\n- Unique Customers: 1,234\n- Total Revenue: R$ 45,678.90\n- Profit Margin: 35%\n\nBest regards,\nData Analytics Team'''\n    \n    msg.attach(MIMEText(body, 'plain'))\n    \n    # Anexa arquivo\n    with open(filename, 'rb') as attachment:\n      part = MIMEBase('application', 'octet-stream')\n      part.set_payload(attachment.read())\n      encode_base64(part)\n      part.add_header('Content-Disposition', f'attachment; filename= {filename}')\n      msg.attach(part)\n    \n    # Envia email\n    try:\n      server = smtplib.SMTP(self.smtp_config['server'], self.smtp_config['port'])\n      server.starttls()\n      server.login(self.smtp_config['username'], self.smtp_config['password'])\n      server.send_message(msg)\n      server.quit()\n      print(f'Report sent to {recipients}')\n    except Exception as e:\n      print(f'Error sending email: {e}')\n  \n  def run_daily_report(self):\n    \"\"\"Executa relatório diário completo\"\"\"\n    try:\n      df_exec, df_category = self.extract_data()\n      filename = self.create_excel_report(df_exec, df_category)\n      recipients = ['executive@company.com', 'finance@company.com']\n      self.send_email(filename, recipients)\n      print(f'Daily report completed at {datetime.now()}')\n    except Exception as e:\n      print(f'Error in daily report: {e}')\n  \n  def schedule_reports(self):\n    \"\"\"Agenda execução de relatórios\"\"\"\n    schedule.every().day.at('08:00').do(self.run_daily_report)\n    \n    while True:\n      schedule.run_pending()\n      time.sleep(60)",
+      "results": "Sistema em produção gerando 5 relatórios diários automaticamente. Redução de 100% no tempo manual de geração (3h → 0h). Distribuição consistente para 50+ executivos. Taxa de sucesso de 99.8% nas execuções. Economia de 15h/semana de trabalho manual.",
+      "impact": [
+        "Redução de 100% no tempo manual de geração",
+        "Taxa de sucesso de 99.8%",
+        "Distribuição para 50+ executivos",
+        "Economia de 15h/semana de trabalho"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Otimização de Query SQL Pesada em Base com 500M+ Registros",
+      "description": "Diagnóstico e otimização de query que processava 500M+ registros, reduzindo tempo de execução de 45 minutos para 8 segundos",
+      "problem": "Query de análise de vendas levava 45+ minutos para executar, bloqueando relatórios noturnos. Impactava disponibilidade do banco transacional. Sem índices apropriados, plano de execução era ineficiente.",
+      "technologies": ["SQL Server", "Query Optimization", "Indexing", "Execution Plans", "Statistics"],
+      "steps": [
+        "Análise de plano de execução (Actual vs Estimated)",
+        "Identificação de table scans e missing indexes",
+        "Reescrita de query com CTEs e window functions",
+        "Criação de índices estratégicos",
+        "Atualização de estatísticas",
+        "Testes de performance antes/depois"
+      ],
+      "sqlExample": "-- Query ORIGINAL (45+ minutos)\nSELECT \n  c.customer_id,\n  c.customer_name,\n  COUNT(s.sale_id) as total_sales,\n  SUM(s.amount) as total_revenue\nFROM customers c\nLEFT JOIN sales s ON c.customer_id = s.customer_id\nLEFT JOIN products p ON s.product_id = p.product_id\nWHERE s.sale_date >= '2023-01-01'\n  AND p.category IN ('Electronics', 'Home', 'Sports')\nGROUP BY c.customer_id, c.customer_name\nHAVING SUM(s.amount) > 1000\nORDER BY total_revenue DESC\n\n-- Query OTIMIZADA (8 segundos)\nWITH FilteredSales AS (\n  SELECT \n    s.customer_id,\n    s.amount,\n    s.product_id\n  FROM sales s\n  WHERE s.sale_date >= '2023-01-01'\n    AND s.product_id IN (SELECT product_id FROM products WHERE category IN ('Electronics', 'Home', 'Sports'))\n),\nCustomerMetrics AS (\n  SELECT \n    fs.customer_id,\n    COUNT(*) as total_sales,\n    SUM(fs.amount) as total_revenue\n  FROM FilteredSales fs\n  GROUP BY fs.customer_id\n  HAVING SUM(fs.amount) > 1000\n)\nSELECT \n  c.customer_id,\n  c.customer_name,\n  cm.total_sales,\n  cm.total_revenue\nFROM customers c\nINNER JOIN CustomerMetrics cm ON c.customer_id = cm.customer_id\nORDER BY cm.total_revenue DESC\n\n-- Índices criados\nCREATE INDEX idx_sales_date_customer ON sales(sale_date, customer_id) INCLUDE (amount, product_id)\nCREATE INDEX idx_sales_product_date ON sales(product_id, sale_date) INCLUDE (customer_id, amount)\nCREATE INDEX idx_products_category ON products(category) INCLUDE (product_id)\n\n-- Atualiza estatísticas\nUPDATE STATISTICS sales\nUPDATE STATISTICS products\nUPDATE STATISTICS customers",
+      "pythonExample": "import pandas as pd\nfrom sqlalchemy import create_engine, text\nimport time\n\nclass QueryOptimizer:\n  def __init__(self, connection_string):\n    self.engine = create_engine(connection_string)\n  \n  def analyze_execution_plan(self, query):\n    \"\"\"Analisa plano de execução\"\"\"\n    with self.engine.connect() as conn:\n      # Ativa SET STATISTICS IO\n      conn.execute(text('SET STATISTICS IO ON'))\n      conn.execute(text('SET STATISTICS TIME ON'))\n      \n      # Executa query\n      start_time = time.time()\n      result = conn.execute(text(query))\n      execution_time = time.time() - start_time\n      \n      print(f'Execution Time: {execution_time:.2f} seconds')\n      print(f'Rows Returned: {result.rowcount}')\n  \n  def optimize_query(self):\n    \"\"\"Executa query otimizada\"\"\"\n    optimized_query = '''\n      WITH FilteredSales AS (\n        SELECT \n          s.customer_id,\n          s.amount,\n          s.product_id\n        FROM sales s\n        WHERE s.sale_date >= '2023-01-01'\n          AND s.product_id IN (SELECT product_id FROM products WHERE category IN ('Electronics', 'Home', 'Sports'))\n      ),\n      CustomerMetrics AS (\n        SELECT \n          fs.customer_id,\n          COUNT(*) as total_sales,\n          SUM(fs.amount) as total_revenue\n        FROM FilteredSales fs\n        GROUP BY fs.customer_id\n        HAVING SUM(fs.amount) > 1000\n      )\n      SELECT \n        c.customer_id,\n        c.customer_name,\n        cm.total_sales,\n        cm.total_revenue\n      FROM customers c\n      INNER JOIN CustomerMetrics cm ON c.customer_id = cm.customer_id\n      ORDER BY cm.total_revenue DESC\n    '''\n    \n    df = pd.read_sql(optimized_query, self.engine)\n    return df\n  \n  def create_indexes(self):\n    \"\"\"Cria índices otimizados\"\"\"\n    index_statements = [\n      'CREATE INDEX idx_sales_date_customer ON sales(sale_date, customer_id) INCLUDE (amount, product_id)',\n      'CREATE INDEX idx_sales_product_date ON sales(product_id, sale_date) INCLUDE (customer_id, amount)',\n      'CREATE INDEX idx_products_category ON products(category) INCLUDE (product_id)'\n    ]\n    \n    with self.engine.connect() as conn:\n      for stmt in index_statements:\n        try:\n          conn.execute(text(stmt))\n          conn.commit()\n          print(f'Index created: {stmt.split(\"ON\")[0].strip()}')\n        except Exception as e:\n          print(f'Index creation error: {e}')",
+      "results": "Query otimizada reduzida de 45 minutos para 8 segundos (94% de redução). Índices estratégicos criados resultando em 5.6x melhoria de performance. Relatórios noturnos agora completam em 20 minutos (antes: 3+ horas). Redução de 60% na carga de CPU do servidor.",
+      "impact": [
+        "Redução de 94% no tempo de execução (45min → 8seg)",
+        "Melhoria de 5.6x na performance",
+        "Redução de 60% na carga de CPU",
+        "Relatórios noturnos 9x mais rápidos"
+      ]
+    }
+  ],
+  "stack": {
+    "languages": ["SQL", "Python", "T-SQL"],
+    "databases": ["SQL Server", "PostgreSQL", "MySQL"],
+    "bi": ["Power BI", "Tableau"],
+    "tools": ["Excel", "Git", "Jupyter Notebook", "VS Code"],
+    "cloud": ["AWS", "Azure"]
+  },
+  "differentials": [
+    {
+      "title": "Pensamento Analítico Avançado",
+      "description": "Capacidade de decompor problemas complexos em questões analíticas estruturadas, identificar padrões em dados e formular hipóteses testáveis."
+    },
+    {
+      "title": "Performance Tuning",
+      "description": "Expertise em otimização de queries SQL, análise de planos de execução e índices. Histórico de reduzir queries de 45+ minutos para 8 segundos."
+    },
+    {
+      "title": "Data Storytelling",
+      "description": "Habilidade de comunicar insights técnicos de forma clara e impactante para públicos não-técnicos, com foco em recomendações acionáveis."
+    },
+    {
+      "title": "Modelagem Dimensional",
+      "description": "Domínio de Star Schema, Snowflake Schema e Slowly Changing Dimensions. Experiência em construção de data warehouses escaláveis."
+    },
+    {
+      "title": "Governança de Dados",
+      "description": "Implementação de data quality checks, data lineage, metadados e políticas de acesso. Garantia de conformidade e confiabilidade dos dados."
+    },
+    {
+      "title": "Automação e Escalabilidade",
+      "description": "Desenvolvimento de pipelines automatizados que processam 2M+ registros diariamente com taxa de erro < 0.2%."
+    }
+  ],
+  "contact": {
+    "email": "wagner.inacio.silva@outlook.com",
+    "linkedin": "https://br.linkedin.com/in/wagner-silva-83905525a",
+    "github": "github.com/wagner-silva",
+    "location": "Maceió - Alagoas, Brasil"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "projects": [
+    {
+      "id": 1,
+      "name": "Dashboard de Análise de Vendas",
+      "description": "Dashboard executivo multi-dimensional para análise de vendas em tempo real",
+      "problem": "Dados de vendas espalhados em múltiplas planilhas Excel, sem visibilidade consolidada. Executivos gastavam 8+ horas/semana consolidando dados manualmente.",
+      "technologies": ["SQL Server", "Power BI", "DAX", "Excel"],
+      "steps": [
+        "Análise de requisitos com stakeholders",
+        "Modelagem dimensional com tabelas fato e dimensões",
+        "Criação de stored procedures para ETL automatizado",
+        "Desenvolvimento de medidas DAX complexas",
+        "Design de dashboard com 5 páginas temáticas",
+        "Implementação de segurança em nível de linha"
+      ],
+      "sqlExample": "CREATE PROCEDURE sp_LoadSalesData AS BEGIN\n  INSERT INTO FactSales (DateKey, CustomerKey, ProductKey, RegionKey, Quantity, Revenue, Cost)\n  SELECT d.DateKey, c.CustomerKey, p.ProductKey, r.RegionKey, s.Quantity, s.UnitPrice * s.Quantity, p.UnitCost * s.Quantity\n  FROM staging.Sales s\n  INNER JOIN DimDate d ON CAST(s.SaleDate AS DATE) = d.FullDate\n  INNER JOIN DimCustomer c ON s.CustomerID = c.CustomerID\n  INNER JOIN DimProduct p ON s.ProductID = p.ProductID\n  INNER JOIN DimRegion r ON s.RegionID = r.RegionID\n  WHERE s.ProcessedFlag = 0\n  UPDATE staging.Sales SET ProcessedFlag = 1 WHERE ProcessedFlag = 0\nEND",
+      "pythonExample": "import pandas as pd\nfrom sqlalchemy import create_engine\n\nengine = create_engine('mssql+pyodbc://user:pass@server/database')\ndf_sales = pd.read_sql('SELECT * FROM FactSales', engine)\ndf_sales['GrossProfit'] = df_sales['Revenue'] - df_sales['Cost']\ndf_summary = df_sales.groupby(['DateKey', 'RegionKey']).agg({'Revenue': 'sum'}).reset_index()\ndf_summary.to_sql('SalesMetrics', engine, if_exists='replace')",
+      "results": "Dashboard em produção utilizado por 50+ usuários diariamente. Redução de 95% no tempo de consolidação de dados.",
+      "impact": [
+        "Redução de 95% no tempo de consolidação",
+        "Aumento de 40% na velocidade de decisão",
+        "Economia de R$ 150k em custos de estoque",
+        "Melhoria de 25% na acurácia de forecasts"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Pipeline ETL de Limpeza de Dados",
+      "description": "Pipeline automatizado para limpeza, validação e transformação de dados de múltiplas fontes",
+      "problem": "Dados de clientes chegavam de 3 sistemas diferentes com inconsistências, duplicatas e valores nulos. Processamento manual levava 6 horas/dia.",
+      "technologies": ["Python", "Pandas", "SQLAlchemy", "Apache Airflow", "PostgreSQL"],
+      "steps": [
+        "Análise de qualidade de dados das 3 fontes",
+        "Definição de regras de validação e limpeza",
+        "Desenvolvimento de scripts Python para ETL",
+        "Implementação de pipeline com Apache Airflow",
+        "Criação de data quality checks e alertas",
+        "Documentação de lineagem de dados"
+      ],
+      "sqlExample": "CREATE VIEW vw_DuplicateCustomers AS\nSELECT c1.customer_id, c1.email, COUNT(*) as duplicate_count,\n  ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(c1.email)) ORDER BY c1.created_at) as rn\nFROM raw_customers c1\nWHERE c1.email IS NOT NULL\nGROUP BY c1.customer_id, c1.email\nHAVING COUNT(*) > 1\nORDER BY duplicate_count DESC",
+      "pythonExample": "class DataCleaningPipeline:\n  def clean_data(self, df):\n    df = df.drop_duplicates(subset=['email'], keep='first')\n    df['email'] = df['email'].str.lower().str.strip()\n    df = df.dropna(subset=['customer_id', 'email'])\n    df['email_valid'] = df['email'].str.match(r'^[a-zA-Z0-9._%+-]+@')\n    return df[df['email_valid'] == True]",
+      "results": "Pipeline em produção processando 2M+ registros diariamente. Redução de 95% no tempo de processamento.",
+      "impact": [
+        "Redução de 95% no tempo de processamento",
+        "Taxa de erro reduzida para 0.2%",
+        "Processamento de 2M+ registros/dia",
+        "Economia de 30h/semana de trabalho manual"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Data Warehouse Dimensional",
+      "description": "Arquitetura e implementação de data warehouse com modelagem Star Schema",
+      "problem": "Relatórios operacionais construídos diretamente em bancos transacionais causavam impacto em performance. Queries levavam 30+ minutos para executar.",
+      "technologies": ["SQL Server", "T-SQL", "Star Schema", "Slowly Changing Dimensions"],
+      "steps": [
+        "Análise de requisitos de negócio",
+        "Design de tabelas fato e dimensões",
+        "Implementação de Slowly Changing Dimensions",
+        "Criação de stored procedures para incremental load",
+        "Otimização de índices e particionamento",
+        "Testes de performance e escalabilidade"
+      ],
+      "sqlExample": "CREATE TABLE FactSales (\n  SalesKey INT PRIMARY KEY IDENTITY(1,1),\n  DateKey INT NOT NULL,\n  CustomerKey INT NOT NULL,\n  ProductKey INT NOT NULL,\n  Quantity INT,\n  Revenue DECIMAL(15,2),\n  FOREIGN KEY (DateKey) REFERENCES DimDate(DateKey)\n)\nCREATE INDEX idx_FactSales_DateKey ON FactSales(DateKey)",
+      "pythonExample": "def build_date_dimension(self):\n  dates = pd.date_range(start='2020-01-01', end='2025-12-31')\n  df_date = pd.DataFrame({\n    'DateKey': [d.strftime('%Y%m%d') for d in dates],\n    'Year': dates.year,\n    'Month': dates.month,\n    'DayOfWeek': dates.dayofweek\n  })\n  df_date.to_sql('DimDate', self.engine, if_exists='replace')",
+      "results": "Data warehouse em produção com 500M+ registros. Queries que levavam 30+ minutos agora executam em <5 segundos.",
+      "impact": [
+        "Redução de 94% no tempo de query",
+        "Suporte a 500M+ registros históricos",
+        "Redução de 80% na carga do banco transacional",
+        "Habilitação de análises temporais avançadas"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Análise de Churn de Clientes",
+      "description": "Desenvolvimento de análise de churn com modelo preditivo para retenção proativa",
+      "problem": "Empresa perdia 15% de clientes mensalmente sem entender os motivos. Não havia visibilidade sobre quais clientes estavam em risco.",
+      "technologies": ["Python", "Pandas", "Scikit-learn", "SQL", "Power BI"],
+      "steps": [
+        "Definição de churn (inatividade > 90 dias)",
+        "Análise exploratória de dados de clientes",
+        "Feature engineering com métricas comportamentais",
+        "Desenvolvimento de modelo de classificação",
+        "Validação e calibração do modelo",
+        "Implementação de scoring mensal de risco"
+      ],
+      "sqlExample": "WITH CustomerActivity AS (\n  SELECT c.customer_id, MAX(s.sale_date) as last_purchase,\n    DATEDIFF(DAY, MAX(s.sale_date), GETDATE()) as days_since_purchase,\n    COUNT(*) as purchase_frequency\n  FROM customers c\n  LEFT JOIN sales s ON c.customer_id = s.customer_id\n  GROUP BY c.customer_id\n)\nSELECT * FROM CustomerActivity\nWHERE days_since_purchase > 90",
+      "pythonExample": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.preprocessing import StandardScaler\n\nX = df[['customer_age', 'total_purchases', 'lifetime_value']]\ny = df['is_churned']\nscaler = StandardScaler()\nX_scaled = scaler.fit_transform(X)\nmodel = LogisticRegression()\nmodel.fit(X_scaled, y)\ndf['churn_probability'] = model.predict_proba(X_scaled)[:, 1]",
+      "results": "Modelo com ROC-AUC de 0.87. Identificação de 200+ clientes em risco alto. Implementação de programa de retenção reduziu churn em 35%.",
+      "impact": [
+        "Modelo com ROC-AUC de 0.87",
+        "Redução de 35% na taxa de churn",
+        "Economia de R$ 500k em receita evitada",
+        "Identificação de 200+ clientes em risco"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Automação de Relatórios",
+      "description": "Sistema automatizado de geração e distribuição de relatórios executivos diários",
+      "problem": "Relatórios eram gerados manualmente todos os dias, levando 3 horas. Erros humanos causavam inconsistências. Distribuição era feita por email manual.",
+      "technologies": ["Python", "Pandas", "Openpyxl", "SMTP", "Scheduler"],
+      "steps": [
+        "Análise de requisitos dos relatórios existentes",
+        "Desenvolvimento de scripts Python para extração",
+        "Criação de templates Excel com formatação",
+        "Implementação de agendador com APScheduler",
+        "Configuração de envio automático por email",
+        "Criação de log de execução e alertas"
+      ],
+      "sqlExample": "CREATE VIEW vw_DailyExecutiveReport AS\nSELECT CAST(GETDATE() AS DATE) as report_date,\n  COUNT(DISTINCT s.customer_id) as unique_customers,\n  SUM(s.amount) as total_revenue,\n  AVG(s.amount) as avg_transaction_value\nFROM sales s\nWHERE CAST(s.sale_date AS DATE) = CAST(GETDATE() AS DATE)",
+      "pythonExample": "import schedule\nimport pandas as pd\nfrom openpyxl import Workbook\n\nclass ReportAutomation:\n  def run_daily_report(self):\n    df = pd.read_sql(query, self.engine)\n    wb = Workbook()\n    ws = wb.active\n    ws['A1'] = f'Daily Report - {datetime.now()}'\n    wb.save('report.xlsx')\n    self.send_email('report.xlsx')\n  \n  def schedule_reports(self):\n    schedule.every().day.at('08:00').do(self.run_daily_report)",
+      "results": "Sistema em produção gerando 5 relatórios diários automaticamente. Redução de 100% no tempo manual de geração.",
+      "impact": [
+        "Redução de 100% no tempo manual de geração",
+        "Taxa de sucesso de 99.8%",
+        "Distribuição para 50+ executivos",
+        "Economia de 15h/semana de trabalho"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Otimização de Query SQL",
+      "description": "Otimização de query que processava 500M+ registros, reduzindo de 45 minutos para 8 segundos",
+      "problem": "Query de análise de vendas levava 45+ minutos para executar, bloqueando relatórios noturnos. Sem índices apropriados, plano de execução era ineficiente.",
+      "technologies": ["SQL Server", "Query Optimization", "Indexing", "Execution Plans"],
+      "steps": [
+        "Análise de plano de execução",
+        "Identificação de table scans e missing indexes",
+        "Reescrita de query com CTEs e window functions",
+        "Criação de índices estratégicos",
+        "Atualização de estatísticas",
+        "Testes de performance antes/depois"
+      ],
+      "sqlExample": "WITH FilteredSales AS (\n  SELECT s.customer_id, s.amount\n  FROM sales s\n  WHERE s.sale_date >= '2023-01-01'\n)\nSELECT c.customer_id, c.customer_name, SUM(fs.amount) as total_revenue\nFROM customers c\nINNER JOIN FilteredSales fs ON c.customer_id = fs.customer_id\nGROUP BY c.customer_id, c.customer_name\nHAVING SUM(fs.amount) > 1000",
+      "pythonExample": "import time\nfrom sqlalchemy import text\n\nwith self.engine.connect() as conn:\n  start_time = time.time()\n  result = conn.execute(text(optimized_query))\n  execution_time = time.time() - start_time\n  print(f'Execution Time: {execution_time:.2f} seconds')",
+      "results": "Query otimizada reduzida de 45 minutos para 8 segundos (94% de redução). Índices estratégicos criados resultando em 5.6x melhoria de performance.",
+      "impact": [
+        "Redução de 94% no tempo de execução",
+        "Melhoria de 5.6x na performance",
+        "Redução de 60% na carga de CPU",
+        "Relatórios noturnos 9x mais rápidos"
+      ]
+    }
+  ]
+}
